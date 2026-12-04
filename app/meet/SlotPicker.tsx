@@ -83,7 +83,7 @@ export default function SlotPicker({ tz, selected, onSelect, exclude, reloadKey 
   if (!slots.length)
     return (
       <p style={{ textAlign: 'center', color: BODY, fontSize: '1.15rem', lineHeight: 1.7 }}>
-        כרגע אין שעות פנויות בשבוע הקרוב.
+        כרגע אין שעות פנויות בשבועיים הקרובים.
         <br />
         נסו שוב בעוד כמה ימים.
       </p>

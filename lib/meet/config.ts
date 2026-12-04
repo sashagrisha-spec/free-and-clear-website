@@ -10,7 +10,7 @@ export const MEET = {
   dayEnd: '19:20', // the last meeting must END by this time (last start 19:00)
   slotStepMin: 20,
   minNoticeHours: 12,
-  maxDaysAhead: 7,
+  maxDaysAhead: 14,
   // Gap kept free around anything already in the calendar.
   bufferMin: 10,
   // Gap when the calendar event means Sasha is out of the house.
