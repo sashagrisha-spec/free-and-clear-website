@@ -91,8 +91,8 @@ export default function SlotPicker({ tz, selected, onSelect, exclude, reloadKey 
 
   return (
     <div>
-      {/* Days: equal-width cells, so the row stays symmetric however many days are open. */}
-      <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${Math.min(days.length, 4)}, minmax(0, 1fr))` }}>
+      {/* Days: equal-width cells, up to 4 per row. A short last row sits in the middle, not off to one side. */}
+      <div className="flex flex-wrap justify-center gap-2">
         {days.map(([key, iso]) => {
           const l = dayLabel(iso, tz)
           const on = key === activeDay
@@ -106,6 +106,7 @@ export default function SlotPicker({ tz, selected, onSelect, exclude, reloadKey 
               }}
               className="rounded-2xl transition"
               style={{
+                width: `calc((100% - ${(Math.min(days.length, 4) - 1) * 0.5}rem) / ${Math.min(days.length, 4)})`,
                 padding: '0.8rem 0.4rem',
                 border: `2px solid ${on ? INK : 'rgba(27,48,84,0.16)'}`,
                 backgroundColor: on ? INK : '#fff',
