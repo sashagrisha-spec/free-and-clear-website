@@ -28,7 +28,7 @@ export default function BookingWidget() {
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setError('')
-    if (!slot) return setError('בחרו יום ושעה')
+    if (!slot) return setError('Please pick a day and time')
     setLoading(true)
     try {
       const res = await fetch('/api/meet/book', {
@@ -38,7 +38,7 @@ export default function BookingWidget() {
       })
       const data = await res.json()
       if (!res.ok) {
-        setError(data.error || 'משהו השתבש, נסו שוב')
+        setError(data.error || 'Something went wrong, please try again')
         if (data.taken) {
           setSlot('')
           setReloadKey(k => k + 1)
@@ -47,7 +47,7 @@ export default function BookingWidget() {
       }
       setDone(slot)
     } catch {
-      setError('משהו השתבש, נסו שוב')
+      setError('Something went wrong, please try again')
     } finally {
       setLoading(false)
     }
@@ -63,14 +63,14 @@ export default function BookingWidget() {
         >
           ✓
         </div>
-        <p style={{ margin: '1.4rem auto 0.6rem', fontSize: '1.7rem', fontWeight: 700, color: INK }}>נקבע!</p>
+        <p style={{ margin: '1.4rem auto 0.6rem', fontSize: '1.7rem', fontWeight: 700, color: INK }}>You're booked!</p>
         <p style={{ margin: 0, fontSize: '1.25rem', color: INK, fontWeight: 600 }}>
-          {l.name}, {l.date} בשעה {timeLabel(done, tz)}
+          {l.name}, {l.date} at {timeLabel(done, tz)}
         </p>
         <p style={{ margin: '1rem 0 0', fontSize: '1.15rem', color: BODY, lineHeight: 1.7 }}>
-          הזמנה ליומן עם קישור לפגישה נשלחה אליכם למייל.
+          A calendar invite with the meeting link is on its way to your email.
           <br />
-          ביום השיחה תגיע תזכורת בבוקר ועוד אחת שעה לפני.
+          On the day of the call, you'll get a reminder in the morning and another one an hour before.
         </p>
       </div>
     )
@@ -81,9 +81,9 @@ export default function BookingWidget() {
       <SlotPicker tz={tz} selected={slot} onSelect={setSlot} reloadKey={reloadKey} />
 
       <div className="mt-8">
-        <input type="text" autoComplete="name" value={name} onChange={e => setName(e.target.value)} placeholder="שם מלא" required className="w-full rounded-2xl" style={fieldStyle} />
-        <input type="email" inputMode="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="מייל" required className="mt-3 w-full rounded-2xl" style={fieldStyle} />
-        <input type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="טלפון" required className="mt-3 w-full rounded-2xl" style={fieldStyle} />
+        <input type="text" autoComplete="name" value={name} onChange={e => setName(e.target.value)} placeholder="Full name" required className="w-full rounded-2xl" style={fieldStyle} />
+        <input type="email" inputMode="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="Email" required className="mt-3 w-full rounded-2xl" style={fieldStyle} />
+        <input type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={e => setPhone(e.target.value)} placeholder="Phone" required className="mt-3 w-full rounded-2xl" style={fieldStyle} />
         <input
           type="text"
           name="website"
@@ -104,7 +104,7 @@ export default function BookingWidget() {
         className="mt-5 w-full rounded-2xl transition"
         style={{ padding: '1.05rem', fontSize: '1.25rem', fontWeight: 700, backgroundColor: YELLOW, color: INK, border: 'none', cursor: 'pointer', opacity: loading ? 0.6 : 1 }}
       >
-        {loading ? 'קובעים...' : slot ? `לקבוע ל${dayLabel(slot, tz).name} ב-${timeLabel(slot, tz)}` : 'לקבוע שיחה'}
+        {loading ? 'Booking...' : slot ? `Book ${dayLabel(slot, tz).name} at ${timeLabel(slot, tz)}` : 'Book a call'}
       </button>
     </form>
   )

@@ -14,6 +14,6 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ slots })
   } catch (e) {
     console.error('meet slots', e)
-    return NextResponse.json({ error: 'לא הצלחנו לטעון את השעות, נסו שוב בעוד רגע' }, { status: 500 })
+    return NextResponse.json({ error: "Couldn't load the available times, please try again in a moment" }, { status: 500 })
   }
 }

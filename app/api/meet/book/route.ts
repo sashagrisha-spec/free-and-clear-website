@@ -20,16 +20,16 @@ export async function POST(req: Request) {
   const start = cleanText(body.start, 40)
   const tz = safeTz(body.tz)
 
-  if (!name) return NextResponse.json({ error: 'צריך למלא שם' }, { status: 400 })
-  if (!validEmail(email)) return NextResponse.json({ error: 'המייל לא נראה תקין' }, { status: 400 })
-  if (!validPhone(phone)) return NextResponse.json({ error: 'מספר הטלפון לא נראה תקין' }, { status: 400 })
+  if (!name) return NextResponse.json({ error: 'Please enter your name' }, { status: 400 })
+  if (!validEmail(email)) return NextResponse.json({ error: "That email doesn't look right" }, { status: 400 })
+  if (!validPhone(phone)) return NextResponse.json({ error: "That phone number doesn't look right" }, { status: 400 })
 
   try {
     // Check again right now: the slot may have been taken since the page loaded.
     const slots = await getSlots()
     const startDate = new Date(start)
     if (isNaN(startDate.getTime()) || !slots.some(s => s.start === startDate.toISOString())) {
-      return NextResponse.json({ error: 'השעה הזו כבר לא פנויה, בחרו שעה אחרת', taken: true }, { status: 409 })
+      return NextResponse.json({ error: 'That time was just taken, please pick another one', taken: true }, { status: 409 })
     }
     // Local preview only: show the success screen without touching the calendar or sending mail.
     if (process.env.MEET_DEMO === '1') return NextResponse.json({ ok: true, start: startDate.toISOString(), meetLink: null })
@@ -62,6 +62,6 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, start: startDate.toISOString(), meetLink: event.hangoutLink || null })
   } catch (e) {
     console.error('meet book', e)
-    return NextResponse.json({ error: 'משהו השתבש, נסו שוב בעוד רגע' }, { status: 500 })
+    return NextResponse.json({ error: 'Something went wrong, please try again in a moment' }, { status: 500 })
   }
 }

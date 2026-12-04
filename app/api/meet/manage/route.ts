@@ -15,12 +15,12 @@ export async function POST(req: Request) {
   const t = cleanText(body.t, 64)
   const action = cleanText(body.action, 20)
 
-  if (!verifyEventId(id, t)) return NextResponse.json({ error: 'הקישור לא תקין' }, { status: 403 })
+  if (!verifyEventId(id, t)) return NextResponse.json({ error: "This link isn't valid" }, { status: 403 })
 
   try {
     const event = await getEvent(id)
     const booking = event && event.status !== 'cancelled' ? eventToBooking(event) : null
-    if (!event || !booking) return NextResponse.json({ error: 'הפגישה הזו כבר בוטלה' }, { status: 404 })
+    if (!event || !booking) return NextResponse.json({ error: 'This call has already been cancelled' }, { status: 404 })
 
     if (action === 'cancel') {
       const reason = cleanText(body.message, 1000)
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
 
     if (action === 'message') {
       const message = cleanText(body.message, 2000)
-      if (!message) return NextResponse.json({ error: 'צריך לכתוב הודעה' }, { status: 400 })
+      if (!message) return NextResponse.json({ error: 'Please write a message' }, { status: 400 })
       await notifySasha('message', booking, message)
       return NextResponse.json({ ok: true })
     }
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
       const startDate = new Date(cleanText(body.start, 40))
       const slots = await getSlots(id)
       if (isNaN(startDate.getTime()) || !slots.some(s => s.start === startDate.toISOString())) {
-        return NextResponse.json({ error: 'השעה הזו כבר לא פנויה, בחרו שעה אחרת', taken: true }, { status: 409 })
+        return NextResponse.json({ error: 'That time was just taken, please pick another one', taken: true }, { status: 409 })
       }
       const endDate = new Date(startDate.getTime() + MEET.durationMin * 60_000)
       // Whoever moves it now, from wherever they are, sets the zone for the emails.
@@ -64,9 +64,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true, start: startDate.toISOString() })
     }
 
-    return NextResponse.json({ error: 'פעולה לא מוכרת' }, { status: 400 })
+    return NextResponse.json({ error: 'Unknown action' }, { status: 400 })
   } catch (e) {
     console.error('meet manage', e)
-    return NextResponse.json({ error: 'משהו השתבש, נסו שוב בעוד רגע' }, { status: 500 })
+    return NextResponse.json({ error: 'Something went wrong, please try again in a moment' }, { status: 500 })
   }
 }

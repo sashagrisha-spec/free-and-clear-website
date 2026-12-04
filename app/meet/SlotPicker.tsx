@@ -7,7 +7,6 @@ export const BODY = '#42536D'
 export const YELLOW = '#F5C842'
 
 const HOME_TZ = 'Asia/Jerusalem'
-const HE_DAYS = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת']
 
 // The visitor's own time zone, read in the browser after the page loads.
 // The server render uses Israel time, and the first client pass switches.
@@ -33,10 +32,9 @@ export function timeLabel(iso: string, tz: string) {
 }
 export function dayLabel(iso: string, tz: string) {
   const d = new Date(iso)
-  const wd = new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short' }).format(d)
-  const idx = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(wd)
-  const [, m, day] = dayKey(iso, tz).split('-').map(Number)
-  return { name: `יום ${HE_DAYS[idx]}`, date: `${day}.${m}` }
+  const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-US', { timeZone: tz, ...o }).format(d)
+  // name: "Monday" for sentences, short: "Mon" for the narrow day buttons, date: "Dec 7"
+  return { name: f({ weekday: 'long' }), short: f({ weekday: 'short' }), date: f({ month: 'short', day: 'numeric' }) }
 }
 
 type Props = {
@@ -62,7 +60,7 @@ export default function SlotPicker({ tz, selected, onSelect, exclude, reloadKey 
         if (d.error) setError(d.error)
         else setSlots(d.slots.map((s: { start: string }) => s.start))
       })
-      .catch(() => alive && setError('לא הצלחנו לטעון את השעות, נסו שוב בעוד רגע'))
+      .catch(() => alive && setError("Couldn't load the available times, please try again in a moment"))
     return () => {
       alive = false
     }
@@ -79,13 +77,13 @@ export default function SlotPicker({ tz, selected, onSelect, exclude, reloadKey 
   const activeDay = day && days.some(([k]) => k === day) ? day : days[0]?.[0] || ''
 
   if (error) return <p style={{ textAlign: 'center', color: '#B91C1C', fontSize: '1.1rem' }}>{error}</p>
-  if (!slots) return <p style={{ textAlign: 'center', color: BODY, fontSize: '1.15rem' }}>טוען שעות פנויות...</p>
+  if (!slots) return <p style={{ textAlign: 'center', color: BODY, fontSize: '1.15rem' }}>Loading available times...</p>
   if (!slots.length)
     return (
       <p style={{ textAlign: 'center', color: BODY, fontSize: '1.15rem', lineHeight: 1.7 }}>
-        כרגע אין שעות פנויות בשבועיים הקרובים.
+        There are no available times in the next two weeks.
         <br />
-        נסו שוב בעוד כמה ימים.
+        Please check again in a few days.
       </p>
     )
 
@@ -115,7 +113,7 @@ export default function SlotPicker({ tz, selected, onSelect, exclude, reloadKey 
                 cursor: 'pointer',
               }}
             >
-              <span style={{ display: 'block', fontSize: '1.08rem', fontWeight: 700 }}>{l.name}</span>
+              <span style={{ display: 'block', fontSize: '1.08rem', fontWeight: 700 }}>{l.short}</span>
               <span style={{ display: 'block', fontSize: '1rem', opacity: 0.85 }}>{l.date}</span>
             </button>
           )
@@ -148,7 +146,7 @@ export default function SlotPicker({ tz, selected, onSelect, exclude, reloadKey 
           )
         })}
       </div>
-      <p style={{ textAlign: 'center', marginTop: '0.9rem', fontSize: '0.98rem', color: BODY }}>השעות מוצגות לפי אזור הזמן שלכם</p>
+      <p style={{ textAlign: 'center', marginTop: '0.9rem', fontSize: '0.98rem', color: BODY }}>Times are shown in your time zone</p>
     </div>
   )
 }

@@ -5,10 +5,10 @@ import { eventToBooking } from '@/lib/meet/booking'
 import { verifyEventId } from '@/lib/meet/token'
 import ManageWidget from './ManageWidget'
 
-const assistant = Assistant({ subsets: ['hebrew', 'latin'], weight: ['300', '400', '600', '700'], display: 'swap' })
+const assistant = Assistant({ subsets: ['latin'], weight: ['300', '400', '600', '700'], display: 'swap' })
 
 export const metadata: Metadata = {
-  title: 'ניהול הפגישה | Free & Clear English',
+  title: 'Manage Your Call | Free & Clear English',
   robots: { index: false, follow: false },
 }
 export const dynamic = 'force-dynamic'
@@ -23,7 +23,7 @@ export default async function ManagePage({ searchParams }: { searchParams: Promi
 
   let content: React.ReactNode
   if (!verifyEventId(id, t)) {
-    content = <p style={{ fontSize: '1.2rem', color: BODY }}>הקישור לא תקין.</p>
+    content = <p style={{ fontSize: '1.2rem', color: BODY }}>This link isn't valid.</p>
   } else {
     const event = await getEvent(id).catch(() => null)
     const b = event && event.status !== 'cancelled' ? eventToBooking(event) : null
@@ -31,17 +31,17 @@ export default async function ManagePage({ searchParams }: { searchParams: Promi
       <ManageWidget id={id} t={t} start={b.start.toISOString()} name={b.name} meetLink={b.meetLink || ''} />
     ) : (
       <p style={{ fontSize: '1.2rem', color: BODY, lineHeight: 1.7 }}>
-        הפגישה הזו כבר בוטלה.
+        This call has already been cancelled.
         <br />
-        אפשר לקבוע חדשה <a href="/meet" style={{ color: INK, fontWeight: 700 }}>כאן</a>.
+        You can book a new one <a href="/meet" style={{ color: INK, fontWeight: 700 }}>here</a>.
       </p>
     )
   }
 
   return (
-    <main dir="rtl" className={assistant.className} style={{ minHeight: '100vh', backgroundColor: '#FBF8F1', padding: '3.5rem 1rem 4rem' }}>
+    <main dir="ltr" className={assistant.className} style={{ minHeight: '100vh', backgroundColor: '#FBF8F1', padding: '3.5rem 1rem 4rem' }}>
       <div className="mx-auto text-center" style={{ maxWidth: 560 }}>
-        <h1 style={{ margin: '0 0 1.6rem', fontSize: 'clamp(1.9rem, 6vw, 2.4rem)', fontWeight: 700, color: INK }}>שיחת ההיכרות שלכם</h1>
+        <h1 style={{ margin: '0 0 1.6rem', fontSize: 'clamp(1.9rem, 6vw, 2.4rem)', fontWeight: 700, color: INK }}>Your Intro Call</h1>
         {content}
       </div>
     </main>
