@@ -22,7 +22,7 @@ export const MEET = {
   hourBeforeMin: 60,
   calendarId: 'primary',
   notifyEmail: 'sasha@freeandclearenglish.com',
-  title: 'שיחת היכרות 20 דקות',
+  title: '20-Minute Intro Call',
 } as const
 
 export function siteUrl(): string {

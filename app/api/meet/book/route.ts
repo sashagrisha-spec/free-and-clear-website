@@ -38,7 +38,7 @@ export async function POST(req: Request) {
 
     const event = await insertEvent({
       summary: `${MEET.title} | ${name}`,
-      description: `שם: ${name}\nמייל: ${email}\nטלפון: ${phone}`,
+      description: `Name: ${name}\nEmail: ${email}\nPhone: ${phone}`,
       start: { dateTime: startDate.toISOString(), timeZone: MEET.timeZone },
       end: { dateTime: endDate.toISOString(), timeZone: MEET.timeZone },
       attendees: [{ email, displayName: name }],

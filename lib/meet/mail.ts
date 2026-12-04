@@ -1,6 +1,6 @@
 import nodemailer from 'nodemailer'
 import { MEET, siteUrl } from './config'
-import { israelDayLabel, israelTime } from './time'
+import { englishDayLabel, israelDayLabel, israelTime } from './time'
 import { signEventId } from './token'
 
 // Same Gmail SMTP the rest of the site already sends with.
@@ -12,7 +12,7 @@ function transporter() {
   })
 }
 
-const FROM = () => `"סשה דניאל | Free & Clear English" <${process.env.GMAIL_USER}>`
+const FROM = () => `"Sasha Daniel | Free & Clear English" <${process.env.GMAIL_USER}>`
 
 export function manageUrl(eventId: string): string {
   return `${siteUrl()}/meet/manage?id=${encodeURIComponent(eventId)}&t=${signEventId(eventId)}`
@@ -22,7 +22,7 @@ function esc(s: string): string {
   return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string)
 }
 
-function wrap(lines: string[], buttons: { href: string; label: string; primary?: boolean }[]): string {
+function wrap(lines: string[], buttons: { href: string; label: string; primary?: boolean }[], dir: 'ltr' | 'rtl' = 'ltr'): string {
   const body = lines.map(l => `<p style="margin:0 0 10px;font-size:17px;line-height:1.6;color:#1B3054">${l}</p>`).join('')
   const btns = buttons
     .map(
@@ -32,32 +32,35 @@ function wrap(lines: string[], buttons: { href: string; label: string; primary?:
         }">${b.label}</a>`,
     )
     .join('')
-  return `<div dir="rtl" style="font-family:Arial,Helvetica,sans-serif;text-align:center;max-width:520px;margin:0 auto;padding:24px">${body}<div style="margin-top:18px">${btns}</div></div>`
+  return `<div dir="${dir}" style="font-family:Arial,Helvetica,sans-serif;text-align:center;max-width:520px;margin:0 auto;padding:24px">${body}<div style="margin-top:18px">${btns}</div></div>`
 }
 
 export type Booking = { id: string; name: string; email: string; phone: string; start: Date; meetLink?: string; tz: string }
 
-// Guest emails show the guest's own time; Sasha's notices show Israel time.
+// Guest emails are in English and show the guest's own time; Sasha's notices stay in Hebrew, in Israel time.
 function when(b: Booking, tz: string = MEET.timeZone) {
   return `${israelDayLabel(b.start, tz)} בשעה ${israelTime(b.start, tz)}`
+}
+function guestWhen(b: Booking) {
+  return `${englishDayLabel(b.start, b.tz)} at ${israelTime(b.start, b.tz)}`
 }
 
 export async function sendGuestConfirmation(b: Booking) {
   const lines = [
-    `היי ${esc(b.name)},`,
-    `השיחה שלנו נקבעה ל${when(b, b.tz)}.`,
-    `הזמנה ליומן נשלחה אליכם במייל נפרד מ-Google.`,
-    `ביום השיחה תגיע תזכורת בבוקר ועוד אחת שעה לפני.`,
-    `מחכה לשיחה,<br>סשה`,
+    `Hi ${esc(b.name)},`,
+    `Our call is booked for ${guestWhen(b)}.`,
+    `Google will send you a calendar invite in a separate email.`,
+    `On the day of the call, you'll get a reminder in the morning and another one an hour before.`,
+    `Looking forward to talking,<br>Sasha`,
   ]
   const buttons = [
-    ...(b.meetLink ? [{ href: b.meetLink, label: 'הקישור לפגישה', primary: true }] : []),
-    { href: manageUrl(b.id), label: 'ביטול או שינוי מועד' },
+    ...(b.meetLink ? [{ href: b.meetLink, label: 'Meeting link', primary: true }] : []),
+    { href: manageUrl(b.id), label: 'Cancel or reschedule' },
   ]
   await transporter().sendMail({
     from: FROM(),
     to: b.email,
-    subject: `השיחה שלנו נקבעה: ${when(b, b.tz)}`,
+    subject: `Our call is booked: ${guestWhen(b)}`,
     html: wrap(lines, buttons),
   })
 }
@@ -65,16 +68,16 @@ export async function sendGuestConfirmation(b: Booking) {
 export async function sendGuestReminder(b: Booking, kind: 'morning' | 'hour') {
   const lines =
     kind === 'morning'
-      ? [`היי ${esc(b.name)},`, `תזכורת: היום בשעה ${israelTime(b.start, b.tz)} יש לנו שיחה.`, `לא יכולים להגיע? אפשר לבטל, לשנות מועד או לכתוב לי בלחיצה למטה.`]
-      : [`היי ${esc(b.name)},`, `עוד שעה, בשעה ${israelTime(b.start, b.tz)}, אנחנו נפגשים.`, `לא מסתדר? אפשר לבטל, לשנות מועד או לכתוב לי בלחיצה למטה.`]
+      ? [`Hi ${esc(b.name)},`, `Just a reminder: we have a call today at ${israelTime(b.start, b.tz)}.`, `Can't make it? You can cancel, reschedule or send me a message with the button below.`]
+      : [`Hi ${esc(b.name)},`, `See you in an hour, at ${israelTime(b.start, b.tz)}.`, `Something came up? You can cancel, reschedule or send me a message with the button below.`]
   const buttons = [
-    ...(b.meetLink ? [{ href: b.meetLink, label: 'הקישור לפגישה', primary: true }] : []),
-    { href: manageUrl(b.id), label: 'לא יכולים להגיע?' },
+    ...(b.meetLink ? [{ href: b.meetLink, label: 'Meeting link', primary: true }] : []),
+    { href: manageUrl(b.id), label: "Can't make it?" },
   ]
   await transporter().sendMail({
     from: FROM(),
     to: b.email,
-    subject: kind === 'morning' ? `תזכורת: השיחה שלנו היום ב-${israelTime(b.start, b.tz)}` : `עוד שעה: השיחה שלנו ב-${israelTime(b.start, b.tz)}`,
+    subject: kind === 'morning' ? `Reminder: our call today at ${israelTime(b.start, b.tz)}` : `In one hour: our call at ${israelTime(b.start, b.tz)}`,
     html: wrap(lines, buttons),
   })
 }
@@ -100,6 +103,6 @@ export async function notifySasha(kind: 'booked' | 'cancelled' | 'moved' | 'mess
     to: MEET.notifyEmail,
     replyTo: b.email,
     subject: `${titles[kind]}: ${b.name}, ${when(b)}`,
-    html: wrap(lines, []),
+    html: wrap(lines, [], 'rtl'),
   })
 }

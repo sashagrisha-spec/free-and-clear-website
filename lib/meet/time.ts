@@ -55,6 +55,11 @@ export function israelDayLabel(d: Date, tz: string = MEET.timeZone): string {
   return `יום ${HE_DAYS[p.weekday]}, ${p.day}.${p.month}`
 }
 
+// "Monday, Dec 7", for the guest emails
+export function englishDayLabel(d: Date, tz: string = MEET.timeZone): string {
+  return new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'long', month: 'short', day: 'numeric' }).format(d)
+}
+
 // A time zone name from the browser, accepted only if it is real.
 export function safeTz(v: unknown): string {
   if (typeof v !== 'string' || !v || v.length > 64) return MEET.timeZone
