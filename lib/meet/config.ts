@@ -6,13 +6,13 @@ export const MEET = {
   durationMin: 20,
   // JS weekday numbers: 0 = Sunday ... 6 = Saturday. Monday to Thursday.
   weekdays: [1, 2, 3, 4],
-  dayStart: '10:00',
-  dayEnd: '18:00', // the last meeting must END by this time
+  dayStart: '09:00',
+  dayEnd: '19:20', // the last meeting must END by this time (last start 19:00)
   slotStepMin: 20,
   minNoticeHours: 12,
   maxDaysAhead: 7,
   // Gap kept free around anything already in the calendar.
-  bufferMin: 30,
+  bufferMin: 10,
   // Gap when the calendar event means Sasha is out of the house.
   outOfHomeBufferMin: 60,
   outOfHomeWords: ['דיקור'],
