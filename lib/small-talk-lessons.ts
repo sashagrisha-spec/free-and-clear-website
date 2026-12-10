@@ -35,7 +35,7 @@ export const CHAPTERS: DemoChapter[] = [
   {
     title: 'בונוסים',
     lessons: [
-      { title: 'בונוס 1 - טעויות נפוצות של ישראלים', vimeoId: '1130498838' },
+      { title: 'בונוס 1 - טעויות נפוצות של ישראלים', vimeoId: '1130498838', pdf: '/small-talk-pdf/bonus-01-common-mistakes.pdf' },
       { title: 'בונוס 2 - שפת גוף, נשימה ומיינדפולנס', vimeoId: '1130501662' },
     ],
   },
