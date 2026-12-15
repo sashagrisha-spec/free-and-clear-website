@@ -329,12 +329,12 @@ export const HOME_HE: HomeCopy = {
     courses: [
       {
         // The bundle (/bundle). Prices from app/bundle/page.tsx and
-        // lib/speaking-kit.ts (TWO_PRICE); ₪501 is the three courses bought separately.
+        // lib/speaking-kit.ts (TWO_PRICE); ₪521 is the three courses bought separately.
         badge: '⭐ הכי משתלם',
         title: 'ערכת הדיבור באנגלית',
         meta: 'שלושת הקורסים הכי פופולריים שלי',
         desc: 'סמול טוק, יאללה לחזור אחרי וצלילי אנגלית בחבילה אחת. הגייה, סמול טוק ותרגול דיבור יומיומי. או כל שניים מהם ב-₪297.',
-        oldPrice: '₪501',
+        oldPrice: '₪521',
         price: '₪347',
         priceNote: 'תשלום חד-פעמי',
         cta: 'לרכישה מיידית',
@@ -348,7 +348,7 @@ export const HOME_HE: HomeCopy = {
         meta: '34 סרטונים · הגייה ומבטא',
         desc: 'הקורס החדש שלי להגייה ולמבטא. האנגלית שלכם טובה, אבל עדיין מבקשים מכם לחזור על מה שאמרתם, או שאתם שומעים את עצמכם ויודעים שהצליל לא יוצא נכון.',
         oldPrice: '₪247',
-        price: '₪147',
+        price: '₪167',
         priceNote: 'תשלום חד-פעמי',
         cta: 'לרכישה מיידית',
         href: '/the-sound-of-english#buy',

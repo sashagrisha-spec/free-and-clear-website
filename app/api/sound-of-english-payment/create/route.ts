@@ -7,7 +7,7 @@ import { saveLead } from '@/lib/save-lead'
 // through ReturnValue so Meta can de-duplicate the browser + server Purchase.
 
 const PRODUCT_SLUG = 'the-sound-of-english'
-const PRICE = 147 // from 11.11.2026. Anchor shown on the page is 247.
+const PRICE = 167 // from 15.12.2026. Anchor shown on the page is 247.
 // Order bumps, both at half their normal price (₪187 and ₪167).
 const SMALL_TALK_PRICE = 94
 const YALLA_PRICE = 84

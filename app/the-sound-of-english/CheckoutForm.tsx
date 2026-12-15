@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 
-const PRICE = 147
+const PRICE = 167
 const OLD_PRICE = 247
 
 // Order bumps, each at half its normal price. The server decides the real

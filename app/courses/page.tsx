@@ -88,7 +88,7 @@ const COURSES: Course[] = [
     slug: 'the-sound-of-english',
     name: 'The Sound of English',
     level: 'בינוני / מתקדם',
-    price: 147,
+    price: 167,
     oldPrice: 247,
     tagline: 'הקורס החדש שלי להגייה ולמבטא.',
     whatsInside: [

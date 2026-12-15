@@ -15,7 +15,7 @@ export const ADDON_LABEL: Record<SnAddon, string> = {
   yalla: 'יאללה, לחזור אחרי',
   soe: 'צלילי אנגלית',
 }
-export const ADDON_FULL: Record<SnAddon, number> = { yalla: 167, soe: 147 }
+export const ADDON_FULL: Record<SnAddon, number> = { yalla: 167, soe: 167 }
 export const ADDON_PRICE: Record<SnAddon, number> = { yalla: 84, soe: 74 }
 
 // One letter per add-on travels inside Cardcom's ReturnValue.
