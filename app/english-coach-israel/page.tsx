@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Nav from '@/components/Nav'
+import { EN_DIGITAL_COURSES } from '@/lib/en-digital-courses'
 import Footer from '@/components/Footer'
 
 export const metadata: Metadata = {
@@ -46,14 +47,14 @@ const offerings = [
     href: '/#contact',
     navy: false,
   },
-  {
+  ...(!EN_DIGITAL_COURSES ? [] : [{
     name: 'Digital Courses',
     tag: 'Self-paced',
     desc: 'Online courses starting at ₪167 – fluency, pronunciation, small talk. Learn at your own pace.',
     cta: 'See Courses',
     href: '/#services',
     navy: false,
-  },
+  }]),
 ]
 
 export default function EnglishCoachIsrael() {
@@ -193,7 +194,7 @@ export default function EnglishCoachIsrael() {
               English coaching for every stage
             </h2>
           </div>
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className={`grid gap-6 ${offerings.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'}`}>
             {offerings.map(o => (
               <div
                 key={o.name}

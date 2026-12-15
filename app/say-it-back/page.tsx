@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
 import { Assistant, Caveat } from 'next/font/google'
 import Image from 'next/image'
+import { redirect } from 'next/navigation'
 import MetaPixel from '@/components/MetaPixel'
+import { EN_DIGITAL_COURSES } from '@/lib/en-digital-courses'
 import CheckoutForm from './CheckoutForm'
 
 const assistant = Assistant({ subsets: ['latin'], weight: ['300', '400', '600', '700'], display: 'swap' })
@@ -277,6 +279,9 @@ const TESTIMONIALS: Array<{ quote: string; name: string; detail?: string; real: 
 /* ---------- page ---------- */
 
 export default function SayItBackPage() {
+  // Closed for sale: temporary redirect to the English home page.
+  if (!EN_DIGITAL_COURSES) redirect('/')
+
   return (
     <>
       <MetaPixel />

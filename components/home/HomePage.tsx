@@ -100,6 +100,27 @@ function Sentences({ text }: { text: string }) {
 export default function HomePage({ t }: { t: HomeCopy }) {
   const he = t.lang === 'he'
 
+  const personalCards = (
+    <div className="fh-cards3">
+      {t.services.cards.map((c, i) => (
+        <div key={c.title} className={`fh-card ${i === 0 ? 'fh-card-navy' : 'fh-card-grey'}`}>
+          <span className="fh-badge">{c.badge}</span>
+          <h3 className="fh-h3">{c.title}</h3>
+          <p className="fh-meta">{c.meta}</p>
+          <p className="fh-card-desc"><Sentences text={c.desc} /></p>
+          <ul className="fh-list">
+            {c.bullets.map(b => <li key={b}>{b}</li>)}
+          </ul>
+          <div className="fh-price">
+            <span className={c.priceIsCta ? 'fh-price-invite' : 'fh-price-main'}>{c.price}</span>
+            {c.priceNote && <span className="fh-price-note">{c.priceNote}</span>}
+          </div>
+          <a href={`${t.base}${c.href}`} className={`fh-btn fh-btn-block ${i === 0 ? 'fh-btn-yellow' : 'fh-btn-navy'}`}>{c.cta}</a>
+        </div>
+      ))}
+    </div>
+  )
+
   return (
     <main dir={he ? 'rtl' : 'ltr'} lang={t.lang} className={`fh ${he ? 'fh-he' : 'fh-en'}`}>
       <link rel="stylesheet" href={FONTS_URL} precedence="default" />
@@ -223,29 +244,12 @@ export default function HomePage({ t }: { t: HomeCopy }) {
             <p className="fh-body fh-narrow-text"><Sentences text={t.services.sub} /></p>
           </div>
 
+          {/* No digital courses = nothing to pick between, so the cards show right away */}
+          {t.services.courses.length === 0 ? personalCards : (
           <OfferPicker
             hint={t.services.pickHint}
             offers={[
-              { id: 'personal', label: t.services.pickPersonal, img: '/images/offer-mugs.png', w: 900, h: 506, panel: (
-          <div className="fh-cards3">
-            {t.services.cards.map((c, i) => (
-              <div key={c.title} className={`fh-card ${i === 0 ? 'fh-card-navy' : 'fh-card-grey'}`}>
-                <span className="fh-badge">{c.badge}</span>
-                <h3 className="fh-h3">{c.title}</h3>
-                <p className="fh-meta">{c.meta}</p>
-                <p className="fh-card-desc"><Sentences text={c.desc} /></p>
-                <ul className="fh-list">
-                  {c.bullets.map(b => <li key={b}>{b}</li>)}
-                </ul>
-                <div className="fh-price">
-                  <span className={c.priceIsCta ? 'fh-price-invite' : 'fh-price-main'}>{c.price}</span>
-                  {c.priceNote && <span className="fh-price-note">{c.priceNote}</span>}
-                </div>
-                <a href={`${t.base}${c.href}`} className={`fh-btn fh-btn-block ${i === 0 ? 'fh-btn-yellow' : 'fh-btn-navy'}`}>{c.cta}</a>
-              </div>
-            ))}
-          </div>
-              ) },
+              { id: 'personal', label: t.services.pickPersonal, img: '/images/offer-mugs.png', w: 900, h: 506, panel: personalCards },
               { id: 'digital', label: t.services.pickDigital, img: '/images/offer-laptop.png', w: 900, h: 570, panel: (
           <div className={`fh-cards2 ${t.services.courses.length === 1 ? 'fh-cards-single' : ''} ${t.services.courses.length >= 3 ? 'fh-cards-many' : ''}`}>
             {t.services.courses.map((c, i) => (
@@ -279,6 +283,7 @@ export default function HomePage({ t }: { t: HomeCopy }) {
               ) },
             ]}
           />
+          )}
         </div>
       </section>
 

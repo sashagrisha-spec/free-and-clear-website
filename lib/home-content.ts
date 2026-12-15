@@ -2,6 +2,8 @@
 // components/home/HomePage.tsx and never holds copy of its own, so the English
 // and Hebrew pages can never drift apart in structure.
 
+import { EN_DIGITAL_COURSES } from './en-digital-courses'
+
 export type HomeLang = 'en' | 'he'
 
 type Card = {
@@ -140,7 +142,9 @@ export const HOME_EN: HomeCopy = {
   services: {
     eyebrow: 'What I Offer',
     title: 'Pick your starting point',
-    sub: 'From a deep personal process to a daily 10-minute habit. There’s something for wherever you are right now.',
+    sub: EN_DIGITAL_COURSES
+      ? 'From a deep personal process to a daily 10-minute habit. There’s something for wherever you are right now.'
+      : 'There’s something for wherever you are right now.',
     personalLabel: 'Personal & Corporate',
     pickPersonal: 'Personal Coaching',
     pickDigital: 'Digital Courses',
@@ -183,7 +187,7 @@ export const HOME_EN: HomeCopy = {
       },
     ],
     digitalLabel: 'Digital Courses',
-    courses: [
+    courses: !EN_DIGITAL_COURSES ? [] : [
       {
         badge: '⏳ Launch price',
         title: 'Say It Back',
