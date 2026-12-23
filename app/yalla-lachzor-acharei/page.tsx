@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Suez_One } from 'next/font/google'
 import MetaPixel from '@/components/MetaPixel'
+import UtmCapture from '@/components/UtmCapture'
 import CheckoutForm from './CheckoutForm'
 
 const display = Suez_One({ subsets: ['hebrew', 'latin'], weight: '400', display: 'swap' })
@@ -94,6 +95,7 @@ export default function YallaLandingPage() {
   return (
     <>
       <MetaPixel />
+      <UtmCapture />
       <main dir="rtl" style={{ backgroundColor: 'var(--white)' }}>
 
         {/* Hero */}

@@ -2,6 +2,7 @@ import nodemailer from 'nodemailer'
 import { NextRequest, NextResponse } from 'next/server'
 import { sendPurchaseEvent } from '@/lib/meta-capi'
 import { saveBuyer } from '@/lib/save-buyer'
+import { saveBuyerSource, type Utm } from '@/lib/utm'
 import { addSubscriberToList } from '@/lib/ravmesser'
 
 // Called by the thank-you page after Cardcom redirects back. It FIRST verifies
@@ -69,7 +70,11 @@ function accessEmailHtml(name: string, bump: boolean): string {
 }
 
 export async function POST(req: NextRequest) {
-  const { returnValue, lowProfileCode } = await req.json()
+  const { returnValue, lowProfileCode, utm } = (await req.json()) as {
+    returnValue: string
+    lowProfileCode: string
+    utm?: Utm | null
+  }
 
   let amount: number | undefined
   try {
@@ -113,6 +118,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ success: true, name, driveLink: DRIVE_LINK, eventId, value, currency, bump, duplicate: true })
   }
 
+  // Where the buyer came from. Only on the first call, and never blocks the buyer.
+  if (claim === 'inserted' && utm?.source && lowProfileCode) {
+    await saveBuyerSource(PRODUCT_SLUG, lowProfileCode, utm)
+  }
+
   // Fail-safe: if the purchase could NOT be recorded (DB/RLS/network), the buyer
   // is still served below, but the record is lost UNLESS we surface it. Email
   // Sasha immediately with everything needed to reconcile by hand, so a silent
@@ -147,6 +157,24 @@ export async function POST(req: NextRequest) {
     // No per-purchase email: regular sales are reported by the nightly 06:00
     // summary. Sasha is emailed only when a sale needs action (Small talk, below).
   ]
+
+  // Story sales only (utm_medium=story): a short note to Sasha, so she can log it
+  // in the stories sheet. Other sales stay in the nightly summary.
+  if (utm?.source && utm.medium === 'story') {
+    const campaign = String(utm.campaign || '').replace(/[<>&"]/g, '')
+    sideEffects.push(
+      transporter.sendMail({
+        from: `"Free & Clear English" <${process.env.GMAIL_USER}>`,
+        to: 'sasha@freeandclearenglish.com',
+        subject: `📱 יאללה נמכר מסטורי! ${campaign}`,
+        html: `<div style="font-family:Arial,sans-serif;direction:rtl;text-align:right;line-height:1.8">
+          <p>רכישה של יאללה, לחזור אחרי הגיעה מסטורי.</p>
+          <p><strong>סטורי:</strong> ${campaign || 'לא צוין'}</p>
+          <p><strong>סכום:</strong> ₪${value}</p>
+        </div>`,
+      }),
+    )
+  }
 
   // Every buyer joins the "רכשו יאללה, לחזור אחרי" RavMesser list for
   // segmentation (so Sasha can email buyers later). This list has no
