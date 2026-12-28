@@ -6,12 +6,14 @@ import { lessonToday } from './clock'
 
 const escape = (s: string) => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`)
 
-export async function sendAccessEmail(o: { name: string; email: string; link: string }) {
-  const transporter = nodemailer.createTransport({
+const mailer = () =>
+  nodemailer.createTransport({
     service: 'gmail',
     auth: { user: process.env.GMAIL_USER!, pass: process.env.GMAIL_APP_PASSWORD! },
   })
-  await transporter.sendMail({
+
+export async function sendAccessEmail(o: { name: string; email: string; link: string }) {
+  await mailer().sendMail({
     from: `"Free & Clear English" <${process.env.GMAIL_USER}>`,
     to: { name: o.name, address: o.email },
     subject: 'הקישור שלכם ל-Daily English Ritual',
@@ -26,6 +28,22 @@ export async function sendAccessEmail(o: { name: string; email: string; link: st
         <p>פתחו את הקישור בטלפון, והוסיפו משם אייקון למסך הבית ותזכורת ליומן.</p>
         <p>הקישור הזה שלכם לתמיד.</p>
         <p>שאלה? פשוט תענו למייל הזה.</p>
+      </div>`,
+  })
+}
+
+// A short note to Sasha about each purchase. Never includes the buyer's personal link.
+export async function sendSaleNotice(o: { name: string; email: string; amount: number; isTest: boolean }) {
+  await mailer().sendMail({
+    from: `"Free & Clear English" <${process.env.GMAIL_USER}>`,
+    to: 'sasha@freeandclearenglish.com',
+    subject: `${o.isTest ? '[בדיקה] ' : ''}🎉 נמכר Daily English Ritual! ${o.name}`,
+    html: `
+      <div style="font-family:Arial,sans-serif;direction:rtl;text-align:right;line-height:1.8;color:#1B3054">
+        <h3>רכישה חדשה</h3>
+        <p><strong>שם:</strong> ${escape(o.name)}</p>
+        <p><strong>מייל:</strong> ${escape(o.email)}</p>
+        <p><strong>סכום:</strong> ${o.amount} ₪</p>
       </div>`,
   })
 }

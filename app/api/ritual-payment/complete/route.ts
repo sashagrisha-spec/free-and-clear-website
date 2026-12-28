@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { sendPurchaseEvent } from '@/lib/meta-capi'
-import { sendAccessEmail } from '@/lib/ritual/access-email'
+import { sendAccessEmail, sendSaleNotice } from '@/lib/ritual/access-email'
 import { baseUrl } from '@/lib/ritual/base-url'
 import { lessonUrl } from '@/lib/ritual/calendar'
 import { verifyPayment } from '@/lib/ritual/cardcom'
@@ -40,6 +40,11 @@ export async function POST(req: NextRequest) {
     } catch (err) {
       emailed = false
       console.error('[ritual-payment/complete] email failed for order', payment.order, err)
+    }
+    // Sasha hears about each purchase once. If this email fails, the buyer is not affected.
+    if (paid.first_time) {
+      await sendSaleNotice({ name: paid.name, email: paid.email, amount: payment.amount, isTest: paid.is_test })
+        .catch(err => console.error('[ritual-payment/complete] sale notice failed for order', payment.order, err))
     }
     // Counted once in Meta. The browser sends the same event id, so it is not counted twice.
     const eventId = `ritual_${payment.order}`

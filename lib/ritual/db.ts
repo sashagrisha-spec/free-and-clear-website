@@ -21,7 +21,9 @@ export async function rpc<T>(fn: string, args: Record<string, unknown>): Promise
     cache: 'no-store',
   })
   if (!res.ok) throw new Error(`ritual: ${fn} failed with ${res.status}`)
-  return res.json()
+  // Functions that return nothing (ritual_email_sent) answer with an empty body.
+  const text = await res.text()
+  return (text ? JSON.parse(text) : null) as T
 }
 
 // A new lesson opens at 00:01 Israel time, for everyone, wherever they are.
