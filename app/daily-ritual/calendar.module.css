@@ -1,0 +1,71 @@
+/* Taken from calendar-reference.html, the product screen Sasha approved on 28.12.2026.
+   Sizes follow the calendar's own width (cqw), so on a phone they equal the reference. */
+.cal { --blue: #0a22a8; --paper: #faf5ea; --ink: #1d1d20; --soft: #5d594f; container-type: inline-size; position: relative; color: var(--ink); font: 17px/1.5 var(--ritual-en), Georgia, serif; font-optical-sizing: auto; text-align: center; filter: drop-shadow(0 14px 16px #4b43352e); }
+.cal :where(p) { margin: 0; }
+.cal button { min-height: 48px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.cal button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.top { position: relative; z-index: 3; padding: 15px 84px 14px; border-radius: 5px 5px 0 0; background: var(--blue); color: #fff; line-height: 1.25; }
+.top b { display: block; font-size: 20px; font-weight: 700; }
+.top span { font-size: 14px; }
+.ring { position: absolute; top: -17px; left: 38px; width: 15px; height: 50px; border: 4px solid; border-color: #c9c6c0 #77736c #8d8982 #b9b5ae; border-radius: 9px; }
+.ring + .ring { left: auto; right: 38px; }
+.ring::before { content: ""; position: absolute; z-index: -1; left: -7px; bottom: -7px; width: 21px; height: 13px; border-radius: 50%; background: #050f55; }
+
+.pad { position: relative; }
+.under { position: absolute; inset: 0 0 -9px; border-radius: 0 0 3px 3px; background: repeating-linear-gradient(#f3ecdd 0 2px, #cfc5b1 2px 3px); }
+.sheet { position: relative; padding: 0 24px 76px; background: var(--paper); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 66px), calc(100% - 66px) 100%, 0 100%); }
+.sheet::before { content: ""; position: absolute; inset: 9px 14px auto; border-top: 3px dashed #c9bda5; }
+.cal .curl { position: absolute; z-index: 1; right: 0; bottom: 0; width: 66px; height: 66px; filter: drop-shadow(-2px -2px 3px #5b503a40); }
+.curl::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to top left, #0000 50%, #c9bea8 50.5%, #fffdf6 66%, #eee6d6); }
+
+/* The page is pulled off the rings, lifts, and flies across the screen and out of it.
+   The next page is already there underneath. Same 0.75s that Sasha approved. */
+/* The last page has nothing under it to turn to */
+.last { clip-path: none; }
+
+/* A page that is not torn: no folded corner */
+.flat { padding-bottom: 32px; clip-path: none; }
+
+.torn { position: absolute; inset: 0 0 auto; z-index: 4; pointer-events: none; animation: fly .75s forwards; }
+.torn > .sheet { transform-origin: 0 0; animation: tug .75s ease-out forwards; }
+@keyframes tug { 20%, to { transform: rotate(2.6deg) translateY(6px) } }
+@keyframes fly {
+  0%, 18% { transform: perspective(1400px) translate3d(0, 0, 0) rotateX(0) rotateY(0) rotate(0); animation-timing-function: cubic-bezier(.45, 0, .75, .6); }
+  50% { transform: perspective(1400px) translate3d(12vw, -3vh, 90px) rotateX(10deg) rotateY(-16deg) rotate(5deg); animation-timing-function: cubic-bezier(.3, .3, .7, .9); }
+  to { transform: perspective(1400px) translate3d(calc(100vw + 40%), -38vh, 160px) rotateX(18deg) rotateY(-38deg) rotate(20deg); }
+}
+.back { animation: back .4s ease-out; }
+@keyframes back { from { transform: translateY(-26px) rotate(-1.5deg); opacity: 0 } }
+
+.month { padding-top: 32px; font-size: clamp(30px, 7cqw, 40px); font-weight: 700; line-height: 1.1; }
+.num { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; }
+.num b { color: var(--blue); font-size: clamp(132px, 33cqw, 188px); font-weight: 700; line-height: 1; letter-spacing: -.03em; }
+.cal .num button { color: var(--blue); font-size: 36px; line-height: 1; }
+.week { font-size: clamp(20px, 4.4cqw, 25px); line-height: 1.3; }
+.small { color: var(--soft); font-size: clamp(14px, 3cqw, 17px); }
+.rule { width: 150px; height: 3px; margin: 16px auto 18px; background: var(--blue); }
+
+/* Room for two lines, so the corner stays put when the next expression is shorter */
+.expression { display: grid; align-content: start; min-height: calc(2.16 * var(--size) + 90px); --size: clamp(33px, 10.9cqw, 54px); }
+.en { justify-self: center; max-width: 8.5em; margin-top: 4px; font-size: var(--size); font-weight: 700; line-height: 1.08; text-wrap: balance; }
+.he { margin-top: 10px; font-family: var(--ritual-he), Arial, sans-serif; font-size: clamp(22px, 4.8cqw, 27px); font-weight: 600; text-wrap: balance; }
+
+/* A full page, as in the product */
+.part { margin-top: 24px; padding-top: 18px; border-top: 1px solid #d9d0bd; }
+.part h3 { margin: 0 0 6px; color: var(--blue); font-size: 16px; font-weight: 600; }
+.part p { text-wrap: balance; }
+.example { position: relative; isolation: isolate; font-size: 27px; font-weight: 700; }
+.example svg { position: absolute; z-index: -1; height: 15px; overflow: visible; }
+.example path { fill: none; stroke: #f5c842; stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.exampleHe { margin-top: 10px; font-family: var(--ritual-he), Arial, sans-serif; font-size: 19px; }
+.starter { margin-top: 8px; font-size: 22px; font-weight: 600; line-height: 1.3; }
+
+/* The price sits exactly where the day number sits */
+.price { color: var(--blue); font-family: var(--ritual-en), Georgia, serif; font-size: clamp(132px, 33cqw, 188px); font-weight: 700; line-height: 1; letter-spacing: -.03em; }
+.price span { margin-right: .06em; font-family: var(--ritual-he), Arial, sans-serif; font-size: .46em; vertical-align: .52em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .torn { display: none; }
+  .back { animation: none; }
+}

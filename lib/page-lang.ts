@@ -26,6 +26,9 @@ export function getLangForPath(pathname: string | null | undefined): PageLang {
     return post?.lang === 'he' ? 'he' : 'en'
   }
 
+  // Daily English Ritual: the checkout is in Hebrew, the lessons under it are in English
+  if (/^\/daily-ritual(\/success)?\/?$/.test(pathname)) return 'he'
+
   // The Hebrew home page, and anything later nested under it
   if (pathname === '/he' || pathname.startsWith('/he/')) return 'he'
 
