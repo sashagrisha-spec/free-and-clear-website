@@ -17,6 +17,18 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   }
 
+  // A test: one email, to Sasha only. No buyer is read or marked.
+  const testToken = req.headers.get('x-test-token')
+  if (testToken) {
+    try {
+      await sendFirstDayEmail({ name: 'סשה', email: 'sasha@freeandclearenglish.com', link: lessonUrl('https://www.freeandclearenglish.com', testToken) })
+      return NextResponse.json({ ok: true, test: true })
+    } catch (err) {
+      console.error('[ritual-first-day] test email failed', err)
+      return NextResponse.json({ error: 'test failed' }, { status: 500 })
+    }
+  }
+
   const started = Date.now()
   let sent = 0
   try {
